@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crypto Data Mech — Daily Alpha. No Noise.</title>
+  <meta name="description" content="Daily crypto edge delivered to your inbox. Funding rate alerts, cross-exchange signals, and real-time Telegram bot. Free + Premium tiers." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0a0a0a;
+      --bg2:      #111111;
+      --bg3:      #161616;
+      --border:   #222222;
+      --accent:   #00ff88;
+      --accent2:  #00cc6a;
+      --text:     #ffffff;
+      --muted:    #888888;
+      --danger:   #ff4444;
+      --radius:   8px;
+      --max-w:    960px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── LAYOUT ── */
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section { padding: 80px 0; }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10,10,10,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+    }
+
+    nav .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    /* ── HERO ── */
+    #hero {
+      padding: 120px 0 100px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #hero::before {
+      content: "";
+      position: absolute;
+      top: -40%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(0,255,136,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(0,255,136,0.1);
+      border: 1px solid rgba(0,255,136,0.25);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 100px;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 24px;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .hero-sub {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 44px;
+      line-height: 1.7;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: var(--radius);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent2);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+      flex-wrap: wrap;
+      padding: 32px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-top: 72px;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-num {
+      display: block;
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    .stat-label {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* ── SECTION HEADERS ── */
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: clamp(1.6rem, 3.5vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 16px;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 560px;
+      line-height: 1.7;
+      margin-bottom: 48px;
+    }
+
+    /* ── NEWSLETTER (free) ── */
+    #newsletter { background: var(--bg); }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      transition: border-color 0.2s;
+    }
+
+    .feature-card:hover { border-color: rgba(0,255,136,0.3); }
+
+    .feature-icon {
+      font-size: 1.5rem;
+      margin-bottom: 14px;
+    }
+
+    .feature-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .free-tag {
+      display: inline-block;
+      background: rgba(0,255,136,0.1);
+      color: var(--accent);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 100px;
+      margin-bottom: 20px;
+    }
+
+    /* ── PREMIUM ── */
+    #premium { background: var(--bg2); }
+
+    .premium-card {
+      background: var(--bg3);
+      border: 1px solid rgba(0,255,136,0.2);
+      border-radius: 12px;
+      padding: 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .premium-card::before {
+      content: "";
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(0,255,136,0.05) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .premium-price {
+      font-size: 3rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: var(--accent);
+    }
+
+    .premium-price span {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .premium-desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .premium-features {
+      list-style: none;
+      margin: 24px 0 32px;
+    }
+
+    .premium-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      font-size: 0.9375rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .premium-features li:last-child { border-bottom: none; }
+
+    .check {
+      color: var(--accent);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .premium-right {
+      text-align: center;
+    }
+
+    .telegram-icon {
+      font-size: 4rem;
+      margin-bottom: 16px;
+    }
+
+    .premium-right h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .premium-right p {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+
+    .usdc-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    /* ── API ── */
+    #api { background: var(--bg); }
+
+    .api-tiers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .tier-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      transition: border-color 0.2s;
+    }
+
+    .tier-card.pro {
+      border-color: rgba(0,255,136,0.2);
+    }
+
+    .tier-card:hover { border-color: rgba(0,255,136,0.35); }
+
+    .tier-name {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .tier-price {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 4px;
+    }
+
+    .tier-price sub {
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .tier-tagline {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-bottom: 24px;
+    }
+
+    .tier-features {
+      list-style: none;
+    }
+
+    .tier-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 7px 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .tier-features li .check { color: var(--accent); }
+
+    .code-chip {
+      display: inline-block;
+      background: #1a1a1a;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-family: "SF Mono", "Fira Code", Consolas, monospace;
+      font-size: 0.8125rem;
+      color: var(--accent);
+    }
+
+    /* ── SUBSCRIBE ── */
+    #subscribe { background: var(--bg2); text-align: center; }
+
+    .subscribe-card {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .subscribe-card h2 { margin-bottom: 12px; }
+
+    .subscribe-card p {
+      color: var(--muted);
+      margin-bottom: 36px;
+      font-size: 1rem;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .form-row input[type="email"] {
+      flex: 1;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      color: var(--text);
+      font-size: 0.9375rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-row input[type="email"]:focus {
+      border-color: var(--accent);
+    }
+
+    .form-row input[type="email"]::placeholder {
+      color: var(--muted);
+    }
+
+    .form-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 48px 0 32px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      text-align: center;
+    }
+
+    .footer-logo {
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--text); }
+
+    .wallet-block {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 20px;
+      font-size: 0.8125rem;
+    }
+
+    .wallet-label {
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .wallet-addr {
+      font-family: "SF Mono", "Fira Code", Consolas, monospace;
+      color: var(--accent);
+      font-size: 0.8125rem;
+      word-break: break-all;
+    }
+
+    .footer-copy {
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      section { padding: 60px 0; }
+      #hero { padding: 80px 0 60px; }
+
+      .stats-bar { gap: 28px; }
+
+      .premium-card {
+        grid-template-columns: 1fr;
+        padding: 32px 24px;
+      }
+
+      .premium-right { order: -1; }
+
+      .api-tiers { grid-template-columns: 1fr; }
+
+      .form-row { flex-direction: column; }
+
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ────────────────────────────── NAV ────────────────────────────── -->
+<nav>
+  <div class="container">
+    <a class="nav-logo" href="#">⬡ Crypto Data Mech</a>
+    <ul class="nav-links">
+      <li><a href="#newsletter">Newsletter</a></li>
+      <li><a href="#premium">Bot</a></li>
+      <li><a href="#api">API</a></li>
+      <li><a href="#subscribe">Subscribe</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ────────────────────────────── HERO ────────────────────────────── -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-badge">Free · No BS · Crypto Native</div>
+    <h1>Daily Alpha.<br/><span>No Noise.</span></h1>
+    <p class="hero-sub">
+      Concise crypto edge — delivered every morning.
+      Funding rate extremes, cross-exchange signals,
+      Polymarket odds. Everything you need, nothing you don't.
+    </p>
+    <div class="hero-cta">
+      <a href="#subscribe" class="btn btn-primary">Get the Newsletter →</a>
+      <a href="#premium" class="btn btn-outline">Premium Signal Bot</a>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat">
+        <span class="stat-num">Daily</span>
+        <span class="stat-label">Delivery</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">100%</span>
+        <span class="stat-label">Free to Start</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">$10</span>
+        <span class="stat-label">Premium / mo</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">3+</span>
+        <span class="stat-label">Exchanges Covered</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────────── FREE NEWSLETTER ────────────────────────────── -->
+<section id="newsletter">
+  <div class="container">
+    <p class="section-label">Free Newsletter</p>
+    <h2>The Signal, Not the Static</h2>
+    <p class="section-desc">
+      Every morning, one concise email with the metrics that actually move markets.
+      No sponsored shilling. No 30-tweet threads. Just data.
+    </p>
+    <span class="free-tag">Always Free</span>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Daily Market Summary</h3>
+        <p>
+          Top movers, funding rate extremes, open interest shifts,
+          and Polymarket prediction odds — curated and ranked by signal strength.
+        </p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💸</div>
+        <h3>Funding Rate Alerts</h3>
+        <p>
+          Spot anomalous funding rates before they mean-revert.
+          Cash-and-carry opportunities from perpetuals, distilled into plain English.
+        </p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔀</div>
+        <h3>Signal Digest</h3>
+        <p>
+          Cross-exchange consensus signals — when Binance, Hyperliquid, and
+          Bybit all agree on direction, you want to know about it.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────────── PREMIUM ────────────────────────────── -->
+<section id="premium">
+  <div class="container">
+    <p class="section-label">Premium</p>
+    <h2>Real-Time Signals. No Latency.</h2>
+    <p class="section-desc">
+      The newsletter digests the day. The bot catches the move as it happens.
+    </p>
+
+    <div class="premium-card">
+      <!-- LEFT: features + price -->
+      <div class="premium-left">
+        <div class="premium-price">$10<span> / month USDC</span></div>
+        <p class="premium-desc" style="margin-top:8px;">Telegram signal bot — cancel anytime</p>
+
+        <ul class="premium-features">
+          <li>
+            <span class="check">✓</span>
+            <span><strong>Real-time trade alerts</strong> — entry, target, and invalidation levels pushed the moment a signal fires</span>
+          </li>
+          <li>
+            <span class="check">✓</span>
+            <span><strong>Funding arbitrage signals</strong> — exploitable rate differentials flagged with size guidance</span>
+          </li>
+          <li>
+            <span class="check">✓</span>
+            <span><strong>Cross-exchange spread alerts</strong> — when the same asset trades at a dislocation across venues</span>
+          </li>
+          <li>
+            <span class="check">✓</span>
+            <span><strong>Daily free summary</strong> — included with premium</span>
+          </li>
+        </ul>
+
+        <a href="https://t.me/CryptoDataMech" class="btn btn-primary" target="_blank" rel="noopener">
+          Join on Telegram →
+        </a>
+        <p class="usdc-note">
+          Payment via USDC on Base network ·
+          <span style="font-family:monospace;font-size:0.7rem;color:#555;">0x7604A12b54793b3B039b6E537124436bd0A0103F</span>
+        </p>
+      </div>
+
+      <!-- RIGHT: Telegram CTA -->
+      <div class="premium-right">
+        <div class="telegram-icon">✈️</div>
+        <h3>Telegram Signal Bot</h3>
+        <p>
+          Alerts fire directly to your Telegram.
+          No app to install, no dashboard to check.
+          The signal comes to you.
+        </p>
+        <a href="https://t.me/CryptoDataMech" class="btn btn-outline" target="_blank" rel="noopener">
+          t.me/CryptoDataMech
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────────── API ────────────────────────────── -->
+<section id="api">
+  <div class="container">
+    <p class="section-label">Data API</p>
+    <h2>Raw Data. Yours to Build With.</h2>
+    <p class="section-desc">
+      The same feed that powers the newsletter and bot — available as a REST API
+      for quant strategies, dashboards, or custom alerts.
+    </p>
+
+    <div class="api-tiers">
+      <!-- Free -->
+      <div class="tier-card">
+        <p class="tier-name">Free</p>
+        <p class="tier-price">$0</p>
+        <p class="tier-tagline">Market data to get started</p>
+        <ul class="tier-features">
+          <li><span class="check">✓</span><span><span class="code-chip">GET /markets</span> — top markets snapshot</span></li>
+          <li><span class="check">✓</span><span>60 requests / minute</span></li>
+          <li><span class="check">✓</span><span>No API key required for free tier</span></li>
+          <li><span class="check">✓</span><span>JSON response, standard REST</span></li>
+        </ul>
+        <a href="#subscribe" class="btn btn-outline" style="margin-top:24px;width:100%;justify-content:center;">Get Access</a>
+      </div>
+
+      <!-- Pro -->
+      <div class="tier-card pro">
+        <p class="tier-name">Pro</p>
+        <p class="tier-price">$29<sub> / month USDC</sub></p>
+        <p class="tier-tagline">Full firehose for builders</p>
+        <ul class="tier-features">
+          <li><span class="check">✓</span><span>All endpoints — funding, spreads, signals, predictions</span></li>
+          <li><span class="check">✓</span><span>500 requests / minute</span></li>
+          <li><span class="check">✓</span><span>Historical data access</span></li>
+          <li><span class="check">✓</span><span>Webhook push support</span></li>
+          <li><span class="check">✓</span><span>Priority support</span></li>
+        </ul>
+        <a href="mailto:jpirstin@gmail.com?subject=API%20Pro%20Access" class="btn btn-primary" style="margin-top:24px;width:100%;justify-content:center;">Get Pro Access →</a>
+      </div>
+    </div>
+
+    <p style="margin-top:24px;font-size:0.8125rem;color:var(--muted);">
+      API docs: <span class="code-chip">jpirstin.github.io/crypto-data-mech/api</span> ·
+      Payment via USDC on Base
+    </p>
+  </div>
+</section>
+
+<!-- ────────────────────────────── SUBSCRIBE ────────────────────────────── -->
+<section id="subscribe">
+  <div class="container">
+    <div class="subscribe-card">
+      <p class="section-label">Subscribe</p>
+      <h2>Start Reading Tomorrow</h2>
+      <p>Drop your email. First issue hits your inbox by 8 AM. Free forever.</p>
+
+      <form
+        onsubmit="
+          var email = this.querySelector('input[type=email]').value;
+          if(email) { window.location.href='mailto:jpirstin@gmail.com?subject=Subscribe&body=Please%20add%20me%20to%20the%20newsletter%3A%20'+encodeURIComponent(email); }
+          return false;
+        "
+      >
+        <div class="form-row">
+          <input type="email" placeholder="your@email.com" required autocomplete="email" />
+          <button type="submit" class="btn btn-primary">Subscribe →</button>
+        </div>
+        <p class="form-note">No spam. Unsubscribe with one reply. Your data stays private.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────────── FOOTER ────────────────────────────── -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-logo">⬡ Crypto Data Mech</div>
+
+      <ul class="footer-links">
+        <li><a href="#newsletter">Newsletter</a></li>
+        <li><a href="#premium">Signal Bot</a></li>
+        <li><a href="#api">API</a></li>
+        <li><a href="https://twitter.com/JPirstin" target="_blank" rel="noopener">@JPirstin</a></li>
+        <li><a href="mailto:jpirstin@gmail.com">Contact</a></li>
+      </ul>
+
+      <div class="wallet-block">
+        <p class="wallet-label">💚 Tips / USDC on Base</p>
+        <p class="wallet-addr">0x7604A12b54793b3B039b6E537124436bd0A0103F</p>
+      </div>
+
+      <p class="footer-copy">
+        © 2026 Crypto Data Mech · Not financial advice · DYOR
+      </p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
